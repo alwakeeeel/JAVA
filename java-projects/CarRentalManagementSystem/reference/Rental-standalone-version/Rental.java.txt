@@ -1,0 +1,141 @@
+
+package car.rental;
+
+
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+
+public class Rental {
+
+    // Attributes
+    private int rentalID;
+    private Customer customer;
+    private Vehicle vehicle;
+    private LocalDate startDate;
+    private LocalDate expectedReturnDate;
+    private double dailyPrice;
+    private double totalCost;
+    private RentalStatus rentalStatus;
+
+    // Constructor
+    public Rental(int rentalID, Customer customer, Vehicle vehicle,
+                  LocalDate startDate, LocalDate expectedReturnDate) {
+
+        this.rentalID = rentalID;
+        this.customer = customer;
+        this.vehicle = vehicle;
+        this.startDate = startDate;
+        this.expectedReturnDate = expectedReturnDate;
+        this.dailyPrice = vehicle.getDailyPrice();
+        this.totalCost = 0 ;
+        this.rentalStatus = RentalStatus.ACTIVE;
+
+        calculateCost();
+    }
+
+    // Getters
+    public int getRentalID() {
+        return rentalID;
+    }
+
+    public Customer getCustomer() {
+        return customer;
+    }
+
+    public Vehicle getVehicle() {
+        return vehicle;
+    }
+
+    public LocalDate getStartDate() {
+        return startDate;
+    }
+
+    public LocalDate getExpectedReturnDate() {
+        return expectedReturnDate;
+    }
+
+    public double getDailyPrice() {
+        return dailyPrice;
+    }
+
+    public double getTotalCost() {
+        return totalCost;
+    }
+
+    public RentalStatus getRentalStatus() {
+        return rentalStatus;
+    }
+
+    // Setters
+    public void setStartDate(LocalDate startDate) {
+        this.startDate = startDate;
+        calculateCost();
+    }
+
+    public void setExpectedReturnDate(LocalDate expectedReturnDate) {
+        this.expectedReturnDate = expectedReturnDate;
+        calculateCost();
+    }
+
+    public void setDailyPrice(double dailyPrice) {
+        if (dailyPrice < 0) {
+            throw new IllegalArgumentException("Daily price cannot be negative.");
+        }
+
+        this.dailyPrice = dailyPrice;
+        calculateCost();
+    }
+
+    public void setRentalStatus(RentalStatus rentalStatus) {
+        this.rentalStatus = rentalStatus;
+    }
+
+    // Rental Duration
+    public long calculateDuration() {
+        return ChronoUnit.DAYS.between(startDate, expectedReturnDate);
+    }
+    
+    public double calculateCost() {
+        totalCost = dailyPrice * calculateDuration();
+        return totalCost;
+    }
+
+    public void cancelRental() {
+        if (rentalStatus == RentalStatus.ACTIVE) {
+            rentalStatus = RentalStatus.CANCELLED;
+        }
+    }
+
+    public void completeRental() {
+        if (rentalStatus == RentalStatus.ACTIVE ||
+            rentalStatus == RentalStatus.OVERDUE) {
+            rentalStatus = RentalStatus.COMPLETED;
+        }
+    }
+
+    public boolean isRentalActive() {
+        return rentalStatus == RentalStatus.ACTIVE;
+    }
+
+    public void updateRentalDates(LocalDate newStartDate,
+                                  LocalDate newReturnDate) {
+        startDate = newStartDate;
+        expectedReturnDate = newReturnDate;
+        calculateCost();
+    }
+
+    // Display Rental
+    public void displayRental() {
+        System.out.println("Rental ID: " + rentalID);
+        System.out.println("Customer Name: " + customer.getFullName());
+        System.out.println("Vehicle: " + vehicle.getBrand() + " " + vehicle.getModel());
+        System.out.println("Start Date: " + startDate);
+        System.out.println("Expected Return Date: " + expectedReturnDate);
+        System.out.println("Daily Price: " + dailyPrice);
+        System.out.println("Rental Status: " + rentalStatus);
+        System.out.println("Total Cost: " + calculateCost());
+    }
+}
+
+
+

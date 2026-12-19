@@ -1,0 +1,6 @@
+*.class
+dist/
+build/
+out/
+.idea/
+.vscode/
